@@ -1,0 +1,43 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('tasks', function (Blueprint $table) {
+            $table->uuid('id')->primary();       
+
+            $table->uuid('creator_id')->nullable()->index();  
+            $table->foreign('creator_id')->references('id')->on('users')->cascadeOnDelete();
+
+            $table->uuid('completed_by_id')->nullable()->index();
+            $table->foreign('completed_by_id')->references('id')->on('users')->cascadeOnDelete();
+
+            $table->uuid('project_id')->nullable()->index();
+            $table->foreign('project_id')->references('id')->on('projects')->cascadeOnDelete();
+
+            $table->string('title')->index();
+            $table->text('objective')->nullable();
+            $table->longText('description')->nullable();
+            $table->boolean('is_completed')->default(false);
+            $table->timestamp('due_date')->nullable();
+            $table->timestamp('completed_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('tasks');
+    }
+};
